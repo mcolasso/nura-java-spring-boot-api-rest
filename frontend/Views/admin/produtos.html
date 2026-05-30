@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura Admin - Gestão de Produtos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .admin-table-wrapper { overflow-x: auto; margin-top: 1rem; }
+        .table-light { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        .table-light th { padding: 1rem; border-bottom: 2px solid var(--border); color: var(--text-light); font-weight: 600; }
+        .table-light td { padding: 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        
+        .product-img { width: 50px; height: 50px; border-radius: 0.5rem; object-fit: cover; border: 1px solid var(--border); }
+        .status-pill { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .status-pill.ok { background: var(--primary-soft); color: var(--primary); }
+        .status-pill.low { background: #fef3c7; color: #d97706; }
+        .status-pill.empty { background: var(--danger-soft); color: var(--danger); }
+        .tag-pill { display: inline-block; padding: 0.2rem 0.6rem; background: var(--bg-secondary); border-radius: 0.5rem; font-size: 0.8rem; border: 1px solid var(--border); }
+        
+        .action-cell { display: flex; gap: 0.5rem; }
+    </style>
+</head>
+<body class="page-perfil">
+
+    <header>
+        <div class="container header-inner">
+            <a href="../index.html" class="logo" aria-label="Nura — Início">
+                <img class="logo-img" src="../../assets/img/NURA_logo.png" alt="">
+            </a>
+            <div style="flex: 1;"></div>
+            <div class="header-actions">
+                <div class="header-user-chip">
+                    <span class="header-user-label">Admin: Carregando...</span>
+                    <div class="header-avatar" aria-hidden="true" style="background: var(--primary);">
+                        <i class="ph ph-shield-check" style="color:#fff;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-profile">
+        <h1 class="perfil-page-title">Gestão de Produtos</h1>
+
+        <div class="profile-grid">
+            <aside class="profile-sidebar">
+                <nav class="sidebar-menu" aria-label="Menu Admin">
+                    <a href="dashboard.html" class="sidebar-link">
+                        <i class="ph ph-chart-pie-slice" aria-hidden="true"></i> Dashboard</a>
+                    <a href="produtos.html" class="sidebar-link active">
+                        <i class="ph ph-package" aria-hidden="true"></i> Produtos</a>
+                    <a href="../index.html" class="sidebar-link" target="_blank">
+                        <i class="ph ph-browser" aria-hidden="true"></i> Ver Site</a>
+                    <a href="#" class="sidebar-link logout-btn" id="admin-logout"><i class="ph ph-sign-out"></i> Sair</a>
+                </nav>
+            </aside>
+
+            <section class="profile-content">
+                <div class="profile-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <div>
+                            <h2 style="margin:0;">Catálogo</h2>
+                            <p style="margin:0.25rem 0 0 0; color:var(--text-light); font-size:0.9rem;">Adicione, modifique ou exclua os pratos cadastrados no cardápio.</p>
+                        </div>
+                        <a href="produtos_form.html" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:0.5rem;">
+                            <i class="ph-bold ph-plus"></i> Novo
+                        </a>
+                    </div>
+
+                    <div class="admin-table-wrapper">
+                        <table class="table-light">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Imagem</th>
+                                    <th>Nome</th>
+                                    <th>Categoria</th>
+                                    <th>Preço</th>
+                                    <th>Estoque</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamically filled by app.js handleAdminProdutos -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer" style="margin-top: 4rem;">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <img class="logo-img-footer" src="../../assets/img/NURA_logo.png" alt="Nura">
+                <p>Painel Administrativo Nura</p>
+            </div>
+            <p>© 2026 Nura. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="../../app.js"></script>
+    <script src="../../script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const admin = window.app.getAdmin();
+            if (admin) {
+                document.querySelector('.header-user-label').textContent = `Admin: ${admin.nome}`;
+            }
+            
+            document.getElementById('admin-logout').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.app.setAdmin(null);
+                window.location.href = 'login.html';
+            });
+        });
+    </script>
+</body>
+</html>

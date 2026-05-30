@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura - Processando Pagamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .processing-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 4rem auto;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+        .pix-code {
+            width: 250px;
+            height: 250px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pix-code img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .timer-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 6px solid var(--primary-soft);
+            border-top-color: var(--primary);
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Outfit';
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        .timer-circle span {
+            animation: counterSpin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes counterSpin { 100% { transform: rotate(-360deg); } }
+
+        .btn-simulate {
+            background: transparent;
+            border: 1px dashed var(--border-strong);
+            color: var(--muted);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-top: 2rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .btn-simulate:hover {
+            background: var(--surface-hover);
+            color: var(--foreground);
+        }
+    </style>
+</head>
+<body class="page-carrinho">
+
+    <header>
+        <div class="container header-inner">
+            <a href="../index.html" class="logo" aria-label="Nura — Início">
+                <img class="logo-img" src="../../assets/img/NURA_logo.png" alt="">
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="processing-card">
+            <!-- Renders depending on method -->
+            <div id="pix-payment-info" style="display: none;">
+                <h1 style="font-family: 'Outfit'; font-size: 2rem; margin-bottom: 0.5rem;">Pague com PIX</h1>
+                <p style="color: var(--muted); margin-bottom: 1.5rem;">Aponte a câmera do seu celular para o QR Code abaixo para aprovar o seu pedido.</p>
+                <div class="pix-code">
+                    <img src="https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=NURA-TCC-PIX-SIMULADO" alt="QR Code PIX">
+                </div>
+                <div style="background: var(--surface-hover); padding: 1rem; border-radius: var(--radius); margin-bottom: 2rem; font-family: monospace; font-size: 0.9rem; color: var(--muted); word-break: break-all;">
+                    00020126580014br.gov.bcb.pix0136nura-tcc-simulacao-chave-aleatoria5204000053039865802BR5915NURA TCC LTDA6009SAO PAULO62070503***6304ABCD
+                </div>
+            </div>
+
+            <div id="card-payment-info" style="display: none;">
+                <h1 style="font-family: 'Outfit'; font-size: 2rem; margin-bottom: 0.5rem;">Processando Cartão</h1>
+                <p style="color: var(--muted); margin-bottom: 1.5rem;">Aguardando retorno da operadora do cartão...</p>
+            </div>
+
+            <div class="timer-circle">
+                <span id="timer-count">15</span>
+            </div>
+            
+            <p style="color: var(--primary); font-weight: 500;" id="status-text">Aguardando pagamento...</p>
+
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button type="button" class="btn-simulate" id="btn-force-pay"><i class="ph ph-magic-wand"></i> Simular: Pagar Agora</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../app.js"></script>
+    <script src="../../script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if (!id) {
+                window.location.href = '../index.html';
+                return;
+            }
+
+            // Determine display based on cart payment details or method if available
+            // By default we check if order was PIX or Card by fetching
+            window.app.apiFetch(`/pedidos/${id}`).then(pedido => {
+                if (pedido.metodoPagamento === 'PIX') {
+                    document.getElementById('pix-payment-info').style.display = 'block';
+                } else {
+                    document.getElementById('card-payment-info').style.display = 'block';
+                }
+            }).catch(() => {
+                document.getElementById('pix-payment-info').style.display = 'block';
+            });
+
+            let timeLeft = 15;
+            const timerEl = document.getElementById('timer-count');
+            const statusText = document.getElementById('status-text');
+            const btnForce = document.getElementById('btn-force-pay');
+            
+            const interval = setInterval(() => {
+                timeLeft--;
+                if (timerEl) timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    statusText.textContent = "Tempo esgotado. Redirecionando...";
+                    statusText.style.color = "var(--danger)";
+                    setTimeout(() => {
+                        window.location.href = '../perfil.html?nura_flash=' + encodeURIComponent('Tempo de pagamento expirado. Você pode tentar novamente mais tarde.') + '&nura_ft=warning';
+                    }, 1500);
+                }
+            }, 1000);
+
+            btnForce.addEventListener('click', async () => {
+                clearInterval(interval);
+                if (timerEl) timerEl.textContent = "OK";
+                statusText.textContent = "Pagamento aprovado!";
+                statusText.style.color = "var(--green-leaf)";
+                btnForce.style.display = "none";
+                
+                try {
+                    await window.app.apiFetch(`/pedidos/${id}/aprovar`);
+                    setTimeout(() => {
+                        window.location.href = `comprovante.html?id=${id}`;
+                    }, 1000);
+                } catch (err) {
+                    window.NuraNotify.toast(err.message, 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

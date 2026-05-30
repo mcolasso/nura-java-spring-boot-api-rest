@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura - Meu Perfil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="page-perfil">
+
+    <header>
+        <div class="container header-inner">
+            <a href="index.html" class="logo" aria-label="Nura — Início">
+                <img class="logo-img" src="../assets/img/NURA_logo.png" alt="">
+            </a>
+            <nav class="nav-links" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="produtos.html">Produtos</a>
+                <a href="carrinho.html">Carrinho</a>
+            </nav>
+
+            <form class="header-search" action="produtos.html" method="GET">
+                <div class="search-input-wrapper">
+                    <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+                    <input type="text" name="busca" placeholder="Buscar pratos..." aria-label="Buscar" required>
+                </div>
+            </form>
+
+            <div class="header-actions">
+                <div class="header-user-chip">
+                    <span id="header-user-name">Olá, Cliente</span>
+                    <div class="header-avatar" aria-hidden="true">C</div>
+                </div>
+            </div>
+            <button type="button" class="mobile-menu-btn btn btn-ghost" aria-label="Abrir menu">
+                <i class="ph ph-list header-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container main-profile">
+        <h1 class="perfil-page-title">Minha conta</h1>
+
+        <!-- Welcome banner dynamically displayed if newly registered -->
+        <section class="welcome-hero" id="perfil-welcome-hero" style="display: none;" aria-labelledby="welcome-heading">
+            <div class="welcome-hero__glow" aria-hidden="true"></div>
+            <div class="welcome-hero__inner">
+                <div class="welcome-hero__visual" aria-hidden="true">
+                    <i class="ph-fill ph-confetti"></i>
+                </div>
+                <div class="welcome-hero__content">
+                    <p class="welcome-hero__eyebrow">Conta criada com sucesso</p>
+                    <h2 id="welcome-heading" class="welcome-hero__title">Bem-vindo(a), Cliente!</h2>
+                    <p class="welcome-hero__text">Sua conta Nura está pronta. Explore o cardápio, personalize seu perfil clínico para alertas inteligentes e monte seu pedido com segurança.</p>
+                    <div class="welcome-hero__actions">
+                        <a href="produtos.html" class="btn btn-primary"><i class="ph-bold ph-storefront" aria-hidden="true"></i> Ver cardápio</a>
+                        <a href="carrinho.html" class="btn btn-outline"><i class="ph-bold ph-shopping-cart" aria-hidden="true"></i> Carrinho</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="profile-grid">
+            <aside class="profile-sidebar">
+                <nav class="sidebar-menu" aria-label="Seções da conta">
+                    <button type="button" class="sidebar-link tab-btn active" data-target="personal-data"><i class="ph ph-user" aria-hidden="true"></i>
+                        Dados pessoais</button>
+
+                    <button type="button" class="sidebar-link tab-btn" data-target="clinical-profile"><i class="ph ph-heartbeat" aria-hidden="true"></i>
+                        Perfil clínico</button>
+
+                    <button type="button" class="sidebar-link tab-btn" data-target="digital-twin"><i class="ph ph-user-circle" aria-hidden="true"></i>
+                        Meu avatar</button>
+
+                    <button type="button" class="sidebar-link tab-btn" data-target="my-orders-tab"><i class="ph ph-receipt" aria-hidden="true"></i>
+                        Meus pedidos</button>
+
+                    <button type="button" id="open-delete-account-modal" class="sidebar-link sidebar-link--danger sidebar-link--button">
+                        <i class="ph ph-trash" aria-hidden="true"></i> Excluir conta
+                    </button>
+                    <a href="#" class="sidebar-link perfil-logout-btn">
+                        <i class="ph ph-sign-out" aria-hidden="true"></i> Sair</a>
+                </nav>
+            </aside>
+
+            <section class="profile-content">
+
+                <!-- ABA 1: Dados Pessoais -->
+                <div id="personal-data" class="form-content active">
+                    <div class="profile-card">
+                        <h2>Seus dados</h2>
+
+                        <form action="#" method="POST">
+                            <div class="form-grid-1">
+                                <div class="form-group">
+                                    <label for="input-nome">Nome completo</label>
+                                    <input id="input-nome" type="text" name="nome" class="input" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-email">Email</label>
+                                <input id="input-email" type="email" name="email" class="input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-telefone">Telefone</label>
+                                <input id="input-telefone" type="text" name="telefone" class="input input-telefone" placeholder="(11) 90000-0000">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="input-senha">Nova senha</label>
+                                <div class="password-field">
+                                    <input id="input-senha" type="password" name="senha" class="input" placeholder="Deixe em branco para manter a atual" autocomplete="new-password">
+                                    <button type="button" class="toggle-password" aria-label="Mostrar ou ocultar senha">
+                                        <i class="ph ph-eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="profile-actions">
+                                <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ABA 2: Perfil Clínico -->
+                <div id="clinical-profile" class="form-content">
+                    <div class="profile-card">
+                        <h2>Perfil clínico</h2>
+                        <p class="lead">Preencha seus dados para habilitarmos as recomendações de alimentação.</p>
+
+                        <form action="#" method="POST">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label>Peso (kg)</label>
+                                    <input type="number" step="0.1" name="peso" class="input" placeholder="Ex: 70.5">
+                                </div>
+                                <div class="form-group">
+                                    <label>Altura (m)</label>
+                                    <input type="number" step="0.01" name="altura" class="input" placeholder="Ex: 1.75">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Restrição Alimentar</label>
+                                <select name="restricao" class="input">
+                                    <option value="" selected>Nenhuma</option>
+                                    <option value="intolerancia_lactose">Intolerante à lactose</option>
+                                    <option value="celiaco">Celíaco (Zero Glúten)</option>
+                                    <option value="vegano">Vegano</option>
+                                    <option value="vegetariano">Vegetariano</option>
+                                </select>
+                            </div>
+
+                            <!-- BLOCO ALERGIAS -->
+                            <div class="form-group">
+                                <label>Alergias (marque se possuir)</label>
+                                <div class="checkbox-list">
+                                    <label>
+                                        <input type="checkbox" name="alergias[]" value="amendoim">
+                                        Amendoim / castanhas
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" name="alergias[]" value="frutos_mar">
+                                        Frutos do mar
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" name="alergias[]" value="soja">
+                                        Soja
+                                    </label>
+                                    <label>
+                                        <input type="checkbox" name="alergias[]" value="ovo">
+                                        Ovo
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="profile-actions">
+                                <button type="submit" class="btn btn-primary">Salvar perfil clínico</button>
+                                <button type="button" id="clinical-delete-trigger" class="btn-muted-solid" style="display: none;">Deletar perfil</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ABA 3: Meu Avatar (Gêmeo Digital) -->
+                <div id="digital-twin" class="form-content">
+                    <div class="profile-card digital-twin-card">
+                        <div class="digital-twin-bg" aria-hidden="true"></div>
+                        <div class="digital-twin-inner">
+                            <h2>Seu gêmeo digital</h2>
+                            <p class="lead" style="margin-bottom: 2rem;">Uma representação visual do seu perfil clínico de saúde.</p>
+                            <div class="avatar-stage">
+                                <!-- Rendered dynamically by app.js -->
+                            </div>
+                            <div class="avatar-stat-grid">
+                                <!-- Rendered dynamically by app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 4: Meus Pedidos -->
+                <div id="my-orders-tab" class="form-content">
+                    <div class="profile-card">
+                        <h2>Histórico de Pedidos</h2>
+                        <p class="lead" style="margin-bottom: 1.5rem;">Acompanhe o status e recibos dos seus pedidos.</p>
+                        <div class="orders-table-wrapper">
+                            <!-- Rendered dynamically by app.js -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Exclusão de conta — motivo (UX) -->
+    <div class="modal-overlay" id="deleteAccountModal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+        <div class="custom-modal custom-modal--wide delete-account-modal">
+            <div class="modal-icon" style="background: var(--danger-soft); color: var(--danger);">
+                <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+            </div>
+            <h2 class="modal-title" id="delete-account-title">Encerrar sua conta</h2>
+            <p class="modal-text">Esta ação é permanente: seus dados e pedidos associados a esta conta serão apagados. Para prosseguir, diga-nos o motivo.</p>
+            <form id="delete-account-form">
+                <fieldset class="delete-account-fieldset">
+                    <legend class="delete-account-legend">Motivo da saída</legend>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="nao_uso">
+                        <span>Não uso mais o serviço</span>
+                    </label>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="privacidade">
+                        <span>Preocupações com privacidade ou dados</span>
+                    </label>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="outra_opcao">
+                        <span>Encontrei outra opção melhor</span>
+                    </label>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="experiencia">
+                        <span>Experiência ou suporte insatisfatórios</span>
+                    </label>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="preco">
+                        <span>Preço ou entrega</span>
+                    </label>
+                    <label class="delete-reason-option">
+                        <input type="radio" name="motivo" value="outro">
+                        <span>Outro motivo</span>
+                    </label>
+                    <div id="delete-account-detalhe-wrap" class="delete-account-detalhe-wrap">
+                        <label for="delete-account-detalhe" class="delete-account-legend" style="margin-top: 0.75rem;">Descreva (obrigatório se “Outro”)</label>
+                        <textarea id="delete-account-detalhe" name="detalhe" class="delete-account-detalhe" rows="3" maxlength="500" placeholder="Conte em uma frase..."></textarea>
+                    </div>
+                </fieldset>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-danger-solid btn-full">Excluir minha conta</button>
+                    <button type="button" class="btn btn-secondary btn-full" id="cancel-delete-account">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal exclusão perfil clinico -->
+    <div class="modal-overlay" id="clinicalDeleteModal" role="dialog" aria-modal="true" aria-labelledby="clinical-delete-title">
+        <div class="custom-modal">
+            <div class="modal-icon" style="background: var(--danger-soft); color: var(--danger);">
+                <i class="ph-fill ph-heartbeat" aria-hidden="true"></i>
+            </div>
+            <h2 class="modal-title" id="clinical-delete-title">Apagar perfil clínico?</h2>
+            <p class="modal-text">Suas alergias, restrições e medidas usadas no cardápio serão removidas do sistema. Você pode cadastrar de novo depois.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger-solid btn-full" id="confirm-clinical-delete">Sim, apagar dados clínicos</button>
+                <button type="button" class="btn btn-secondary btn-full" id="cancel-clinical-delete">Não, manter</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" style="margin-top: 4rem;">
+        <div class="container footer-grid">
+
+            <div class="footer-brand">
+                <a href="index.html" class="logo" aria-label="Nura — Início">
+                    <img class="logo-img-footer" src="../assets/img/NURA_logo.png" alt="">
+                </a>
+                <p>Alimentação saudável feita com ingredientes naturais e muito amor.</p>
+            </div>
+
+            <div class="footer-nav-col">
+                <h4>Explorar</h4>
+                <ul>
+                    <li><a href="index.html">Início</a></li>
+                    <li><a href="produtos.html">Cardápio</a></li>
+                    <li><a href="promocoes.html">Promoções</a></li>
+                    <li><a href="cadastro.html">Minha Conta</a></li>
+                    <li><a href="carrinho.html">Meu Carrinho</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-about-col">
+                <h4>Sobre Nós</h4>
+                <ul>
+                    <li><a href="sobre.html">Sobre a Nura</a></li>
+                    <li><a href="alimentacao.html">Alimentação Saudável</a></li>
+                    <li><a href="sustentabilidade.html">Sustentabilidade</a></li>
+                    <li><a href="trabalhe-conosco.html">Trabalhe Conosco</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h4>Contato</h4>
+                <ul class="footer-contact-list">
+                    <li>
+                        <span class="fc-icon" aria-hidden="true">📍</span>
+                        <span>São Paulo — SP</span>
+                    </li>
+                    <li>
+                        <span class="fc-icon" aria-hidden="true">📞</span>
+                        <span>(11) 98765-4321</span>
+                    </li>
+                    <li>
+                        <span class="fc-icon" aria-hidden="true">✉</span>
+                        <a href="mailto:contato@nura.com.br">contato@nura.com.br</a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-trust">
+                <!-- Formas de Pagamento -->
+                <div class="footer-payments">
+                    <div class="footer-payments-icons">
+                        <span class="payment-badge" title="Visa" aria-label="Visa">
+                            <svg viewBox="0 0 48 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <text x="0" y="13" font-family="Arial" font-weight="900" font-size="14" fill="#1A1F71">VISA</text>
+                            </svg>
+                        </span>
+                        <span class="payment-badge" title="Mastercard" aria-label="Mastercard">
+                            <svg viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <circle cx="14" cy="12" r="10" fill="#EB001B"/>
+                                <circle cx="24" cy="12" r="10" fill="#F79E1B"/>
+                                <path d="M19 4.8a10 10 0 0 1 0 14.4A10 10 0 0 1 19 4.8z" fill="#FF5F00"/>
+                            </svg>
+                        </span>
+                        <span class="payment-badge" title="Elo" aria-label="Elo">
+                            <svg viewBox="0 0 42 18" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <rect x="0" y="0" width="42" height="18" rx="3" fill="#fff" opacity="0"/>
+                                <text x="1" y="14" font-family="Arial" font-weight="900" font-size="14" fill="#FFB800">elo</text>
+                            </svg>
+                        </span>
+                        <span class="payment-badge payment-badge--amex" title="American Express" aria-label="American Express">
+                            <svg viewBox="0 0 50 18" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <text x="0" y="14" font-family="Arial" font-weight="900" font-size="11" fill="#2E77BC">AMEX</text>
+                            </svg>
+                        </span>
+                        <span class="payment-badge payment-badge--pix" title="Pix" aria-label="Pix">
+                            <svg viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <path d="M17.4 5.6l3 3a1 1 0 0 0 1.4 0l3-3a2.5 2.5 0 0 1 3.5 0l.1.1-4.8 4.8a2 2 0 0 1-2.8 0l-4.8-4.8.1-.1a2.5 2.5 0 0 1 3.3 0z" fill="#32BCAD"/>
+                                <path d="M28.4 8.2l.1.1a2.5 2.5 0 0 1 0 3.5l-3 3a1 1 0 0 0 0 1.4l3 3a2.5 2.5 0 0 1 0 3.5l-.1.1-4.8-4.8a2 2 0 0 1 0-2.8l4.8-4.8z" fill="#32BCAD"/>
+                                <path d="M18.6 18.4l-3-3a1 1 0 0 0-1.4 0l-3 3a2.5 2.5 0 0 1-3.5 0l-.1-.1 4.8-4.8a2 2 0 0 1 2.8 0l4.8 4.8-.1.1a2.5 2.5 0 0 1-3.3 0z" fill="#32BCAD"/>
+                                <path d="M7.6 15.8l-.1-.1a2.5 2.5 0 0 1 0-3.5l3-3a1 1 0 0 0 0-1.4l-3-3a2.5 2.5 0 0 1 0-3.5l.1-.1 4.8 4.8a2 2 0 0 1 0 2.8L7.6 15.8z" fill="#32BCAD"/>
+                            </svg>
+                        </span>
+                        <span class="payment-badge payment-badge--debit" title="Débito" aria-label="Débito">
+                            <svg viewBox="0 0 38 16" xmlns="http://www.w3.org/2000/svg" class="payment-svg">
+                                <text x="0" y="13" font-family="Arial" font-weight="700" font-size="11" fill="#5A6B7B">Débito</text>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="footer-safe-badge">
+                    <div class="safe-badge-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="safe-badge-icon" aria-hidden="true">
+                            <path d="M12 2L3 5.5v6c0 5.25 3.75 10.15 9 11.35C17.25 21.65 21 16.75 21 11.5v-6L12 2z" fill="#34A853"/>
+                            <path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="safe-badge-text">
+                            <span class="safe-badge-title">Site Seguro</span>
+                            <span class="safe-badge-sub">Google Safe Browsing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p>© 2026 Nura. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="../app.js"></script>
+    <script src="../script.js"></script>
+</body>
+
+</html>

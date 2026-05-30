@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nota Fiscal Eletrônica - Comprovante</title>
+    <!-- Fonte Monoespaçada para simular cupom -->
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 2rem 1rem;
+            font-family: 'Courier Prime', monospace;
+            color: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .receipt-container {
+            background-color: #fdfae3; /* Amarelinho de bobina térmica */
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            position: relative;
+        }
+        
+        /* Borda serrilhada superior e inferior simulando corte de papel */
+        .receipt-container::before, .receipt-container::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background-size: 20px 20px;
+        }
+        .receipt-container::before {
+            top: -10px;
+            background-image: radial-gradient(circle at 10px 0, transparent 10px, #fdfae3 11px);
+        }
+        .receipt-container::after {
+            bottom: -10px;
+            background-image: radial-gradient(circle at 10px 10px, transparent 10px, #fdfae3 11px);
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        
+        h1, h2, p { margin: 0; padding: 0; }
+        
+        .logo-text { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+        
+        .divider {
+            border-top: 1px dashed #333;
+            margin: 1rem 0;
+        }
+
+        .info-line {
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .receipt-lines {
+            font-size: 0.85rem;
+            margin: 1rem 0;
+        }
+        .receipt-line-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            gap: 1rem;
+        }
+        .receipt-item-title {
+            text-align: left;
+            word-break: break-word;
+        }
+        .receipt-item-price {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .totals {
+            width: 100%;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .totals td { padding: 0.15rem 0; }
+        .totals .bold td { font-weight: 700; font-size: 1rem; }
+
+        .qr-placeholder {
+            width: 120px;
+            height: 120px;
+            margin: 1rem auto;
+            border: 1px solid #333;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .chave-acesso {
+            font-size: 0.7rem;
+            word-break: break-all;
+            text-align: center;
+            margin-top: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .actions {
+            margin-top: 3rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-family: 'Courier Prime', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid #10b981;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+        
+        .btn-print {
+            background-color: #10b981;
+            color: #fff;
+        }
+        .btn-back {
+            background-color: transparent;
+            color: #10b981;
+        }
+
+        /* Oculta botões e background extra na hora de imprimir */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            .receipt-container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+            }
+            .receipt-container::before, .receipt-container::after {
+                display: none;
+            }
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="receipt-container" id="receipt">
+        <div class="text-center">
+            <div class="logo-text">NURA ALIMENTACAO SAUDAVEL</div>
+            <div class="info-line">CNPJ: 45.123.456/0001-99</div>
+            <div class="info-line">Rua Fictícia de Exemplo, 123 - Centro</div>
+            <div class="info-line">São Paulo - SP | CEP: 01000-000</div>
+            <div class="info-line">Documento Auxiliar da Nota Fiscal de Consumidor Eletrônica</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="info-line">
+            <b>NFC-e Nº:</b> <span id="comprovante-numero">------</span> <br>
+            <b>Status:</b> <span id="comprovante-status">------</span> <br>
+            <b>Emissão:</b> <span id="comprovante-data">------</span> <br>
+            <b>Endereço:</b> <span id="comprovante-endereco">------</span> <br>
+            <b>Consumidor:</b> <span id="comprovante-consumidor">Cliente Nura</span> <br>
+            <b>CPF/CNPJ:</b> 000.***.***-00 <br>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="receipt-lines">
+            <!-- Dynamic items from app.js handleComprovante -->
+        </div>
+
+        <div class="divider"></div>
+
+        <table class="totals">
+            <tr>
+                <td>VALOR TOTAL PRODUTOS</td>
+                <td class="text-right" id="comprovante-subtotal">R$ 0,00</td>
+            </tr>
+            <tr>
+                <td>FRETE/ENTREGA</td>
+                <td class="text-right" id="comprovante-frete">R$ 0,00</td>
+            </tr>
+            <tr class="bold">
+                <td>VALOR A PAGAR</td>
+                <td class="text-right" id="comprovante-total">R$ 0,00</td>
+            </tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <table class="totals">
+            <tr>
+                <td>FORMA DE PAGAMENTO</td>
+                <td class="text-right">VALOR PAGO</td>
+            </tr>
+            <tr>
+                <td>
+                    <span id="comprovante-pagamento">---</span>
+                    <span id="comprovante-pagamento-detalhes" style="display:block; font-size:0.75rem; color:#444;"></span>
+                </td>
+                <td class="text-right" id="comprovante-total-pago">R$ 0,00</td>
+            </tr>
+        </table>
+
+        <div class="divider"></div>
+
+        <div class="text-center info-line">
+            <b>Consulte pela Chave de Acesso em</b><br>
+            http://www.nfce.fazenda.sp.gov.br/consulta
+            
+            <div class="chave-acesso" id="chave-acesso-texto">
+                --------------------------------------------
+            </div>
+        </div>
+
+        <div class="qr-placeholder">
+            <img id="qr-img" src="" alt="QR Code NFC-e">
+        </div>
+        
+        <div class="text-center info-line" style="margin-top:1rem;">
+            Obrigado pela preferência!<br>
+            Acesse: nura.com.br
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="../perfil.html" class="btn btn-back"><i class="ph ph-arrow-left"></i> Voltar ao Perfil</a>
+        <button onclick="window.print()" class="btn btn-print"><i class="ph ph-printer"></i> Imprimir Nota Fiscal</button>
+    </div>
+
+    <!-- We must load app.js and script.js -->
+    <script src="../../app.js"></script>
+    <script>
+        // Set consumer name from localStorage and generate access key
+        document.addEventListener('DOMContentLoaded', () => {
+            const client = window.app.getClient();
+            if (client) {
+                const consumerEl = document.getElementById('comprovante-consumidor');
+                if (consumerEl) consumerEl.textContent = client.nome;
+            }
+
+            // Sync total paid display
+            const obsTotal = document.getElementById('comprovante-total');
+            const obsPaid = document.getElementById('comprovante-total-pago');
+            if (obsTotal && obsPaid) {
+                const observer = new MutationObserver(() => {
+                    obsPaid.textContent = obsTotal.textContent;
+                });
+                observer.observe(obsTotal, { childList: true, characterData: true, subtree: true });
+            }
+
+            let key = '';
+            for(let i=0; i<44; i++) {
+                key += Math.floor(Math.random() * 10);
+            }
+            const chunked = key.match(/.{1,4}/g).join(' ');
+            document.getElementById('chave-acesso-texto').textContent = chunked;
+            document.getElementById('qr-img').src = `https://chart.googleapis.com/chart?chs=120x120&cht=qr&chl=${key}`;
+        });
+    </script>
+</body>
+</html>

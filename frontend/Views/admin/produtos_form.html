@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura Admin - Formulário de Produto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .form-grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+        @media (max-width: 900px) { .form-grid-2 { grid-template-columns: 1fr; } }
+        
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9rem; color: var(--foreground); }
+        .form-control { width: 100%; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: 0.5rem; background: #fff; font-family: 'DM Sans', sans-serif; font-size: 1rem; color: var(--foreground); transition: 0.3s; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+        textarea.form-control { resize: vertical; min-height: 120px; }
+        
+        .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; }
+        .checkbox-item { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; color: var(--foreground); }
+        .checkbox-item input { accent-color: var(--primary); width: 18px; height: 18px; cursor: pointer; }
+        
+        .image-upload-card { background: var(--bg-secondary); border: 1px dashed var(--border); border-radius: 0.5rem; padding: 1.5rem; text-align: center; }
+        .image-preview-box { width: 100%; aspect-ratio: 4/3; border-radius: 0.5rem; overflow: hidden; background: #eaeaea; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+        .image-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+        .image-placeholder { color: var(--text-light); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .image-placeholder i { font-size: 3rem; }
+        .btn-upload { background: #fff; border: 1px solid var(--border); color: var(--foreground); padding: 0.5rem 1rem; border-radius: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-upload:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body class="page-perfil">
+
+    <header>
+        <div class="container header-inner">
+            <a href="../index.html" class="logo" aria-label="Nura — Início">
+                <img class="logo-img" src="../../assets/img/NURA_logo.png" alt="">
+            </a>
+            <div style="flex: 1;"></div>
+            <div class="header-actions">
+                <div class="header-user-chip">
+                    <span class="header-user-label">Admin: Carregando...</span>
+                    <div class="header-avatar" aria-hidden="true" style="background: var(--primary);">
+                        <i class="ph ph-shield-check" style="color:#fff;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-profile">
+        <h1 class="perfil-page-title">Cadastrar Produto</h1>
+
+        <div class="profile-grid">
+            <aside class="profile-sidebar">
+                <nav class="sidebar-menu" aria-label="Menu Admin">
+                    <a href="dashboard.html" class="sidebar-link">
+                        <i class="ph ph-chart-pie-slice" aria-hidden="true"></i> Dashboard</a>
+                    <a href="produtos.html" class="sidebar-link active">
+                        <i class="ph ph-package" aria-hidden="true"></i> Produtos</a>
+                    <a href="../index.html" class="sidebar-link" target="_blank">
+                        <i class="ph ph-browser" aria-hidden="true"></i> Ver Site</a>
+                    <a href="#" class="sidebar-link logout-btn" id="admin-logout"><i class="ph ph-sign-out"></i> Sair</a>
+                </nav>
+            </aside>
+
+            <section class="profile-content">
+                <div class="profile-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <div>
+                            <h2 style="margin:0;">Informações do Produto</h2>
+                            <p style="margin:0.25rem 0 0 0; color:var(--text-light); font-size:0.9rem;">Preencha os dados abaixo.</p>
+                        </div>
+                        <a href="produtos.html" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:0.5rem; padding: 0.5rem 1rem;">
+                            <i class="ph-bold ph-arrow-left"></i> Voltar
+                        </a>
+                    </div>
+
+                    <form action="#" method="POST" enctype="multipart/form-data">
+                        <div class="form-grid-2">
+                            <!-- Coluna Esquerda -->
+                            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                                
+                                <div class="form-group">
+                                    <label for="nome">Nome do Produto</label>
+                                    <input type="text" id="nome" name="nome" class="form-control" placeholder="Ex: Bowl Verde Vitality" value="" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="descricao">Descrição / Ingredientes</label>
+                                    <textarea id="descricao" name="descricao" class="form-control" placeholder="Ingredientes..." required></textarea>
+                                </div>
+
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                                    <div class="form-group">
+                                        <label for="preco">Preço (R$)</label>
+                                        <input type="number" id="preco" name="preco" class="form-control" placeholder="0.00" step="0.01" min="0" value="" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="tag">Categoria</label>
+                                        <select id="tag" name="tag" class="form-control" required>
+                                            <option value="" disabled selected>Selecione...</option>
+                                            <option value="Bowls">Bowls</option>
+                                            <option value="Saladas">Saladas</option>
+                                            <option value="Wraps">Wraps</option>
+                                            <option value="Sucos">Sucos</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="estoque">Estoque Inicial</label>
+                                    <input type="number" id="estoque" name="estoque" class="form-control" placeholder="0" min="0" value="15" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Alerta de Alergias</label>
+                                    <div class="checkbox-grid">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="alergias[]" value="amendoim">
+                                            Amendoim/Castanhas
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="alergias[]" value="frutos_mar">
+                                            Frutos do Mar
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="alergias[]" value="soja">
+                                            Soja
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="alergias[]" value="ovo">
+                                            Ovo
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Restrições Alimentares</label>
+                                    <div class="checkbox-grid">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="restricoes[]" value="intolerancia_lactose">
+                                            Intolerância à Lactose (Contém Lactose)
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="restricoes[]" value="celiaco">
+                                            Celíacos (Contém Glúten)
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="restricoes[]" value="vegano">
+                                            Contém Origem Animal
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="restricoes[]" value="vegetariano">
+                                            Contém Carnes
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Coluna Direita -->
+                            <div>
+                                <div class="form-group">
+                                    <label>Imagem do Produto</label>
+                                    <div class="image-upload-card">
+                                        <div class="image-preview-box">
+                                            <img id="img-preview" src="" alt="" style="display:none;">
+                                            <div class="image-placeholder" id="preview-placeholder">
+                                                <i class="ph ph-image-square"></i>
+                                                <span>Sem imagem prévia</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <label class="btn-upload" for="imagem_upload">
+                                            <i class="ph-bold ph-upload-simple"></i> Escolher Arquivo
+                                        </label>
+                                        <input type="file" id="imagem_upload" name="imagem_upload" accept="image/*" style="display:none;">
+                                        
+                                        <div style="margin-top:1rem; text-align:left;">
+                                            <label style="font-size:0.8rem; color:var(--text-light);">Ou cole uma URL:</label>
+                                            <input type="text" id="img_url" name="img_url" class="form-control" style="font-size:0.9rem; padding:0.5rem;" placeholder="https://..." value="">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1.5rem; justify-content:center; gap:0.5rem;">
+                                    <i class="ph-bold ph-floppy-disk"></i> Salvar Produto
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer" style="margin-top: 4rem;">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <img class="logo-img-footer" src="../../assets/img/NURA_logo.png" alt="Nura">
+                <p>Painel Administrativo Nura</p>
+            </div>
+            <p>© 2026 Nura. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="../../app.js"></script>
+    <script src="../../script.js"></script>
+    <script>
+        const fileInput = document.getElementById('imagem_upload');
+        const urlInput = document.getElementById('img_url');
+        const imgPreview = document.getElementById('img-preview');
+        const placeholder = document.getElementById('preview-placeholder');
+
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imgPreview.src = e.target.result;
+                    imgPreview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    urlInput.value = '';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        urlInput.addEventListener('input', function() {
+            const url = this.value.trim();
+            if (url) {
+                imgPreview.src = url;
+                imgPreview.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else if (!fileInput.files[0]) {
+                imgPreview.style.display = 'none';
+                placeholder.style.display = 'flex';
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const admin = window.app.getAdmin();
+            if (admin) {
+                document.querySelector('.header-user-label').textContent = `Admin: ${admin.nome}`;
+            }
+            document.getElementById('admin-logout').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.app.setAdmin(null);
+                window.location.href = 'login.html';
+            });
+
+            // Set up preview if img_url field has initial value loaded by app.js (for editing)
+            setTimeout(() => {
+                const url = urlInput.value.trim();
+                if (url) {
+                    imgPreview.src = url;
+                    imgPreview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura Admin - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <style>
+        body.page-perfil {
+            overflow-x: hidden;
+            width: 100vw;
+        }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .kpi-card h4 { margin: 0; font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; font-family: 'DM Sans', sans-serif; }
+        .kpi-card .val { margin: 0; font-size: 1.8rem; font-weight: 700; color: var(--foreground); font-family: 'Outfit', sans-serif; }
+        .kpi-card .val.primary { color: var(--primary); }
+        
+        .chart-grid-3 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        
+        @media (max-width: 1200px) { .chart-grid-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+        @media (max-width: 900px) { .chart-grid-2, .chart-grid-3 { grid-template-columns: minmax(0, 1fr); } }
+        
+        .chart-wrap { position: relative; height: 300px; width: 100%; margin-top: 1rem; }
+        .admin-table-wrapper { overflow-x: auto; width: 100%; margin-top: 1rem; border-radius: 1rem; }
+        
+        .table-light { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; min-width: 800px; }
+        .table-light th { padding: 1rem; border-bottom: 2px solid var(--border); color: var(--text-light); font-weight: 600; }
+        .table-light td { padding: 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        
+        /* Product List Styles */
+        .product-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+        .product-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: #fff; transition: 0.2s; }
+        .product-item:hover { border-color: var(--primary-soft); box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1); }
+        .product-img { width: 60px; height: 60px; border-radius: 0.75rem; object-fit: cover; background: #f3f4f6; }
+        .product-info { flex: 1; min-width: 0; }
+        .product-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .product-cat { font-size: 0.8rem; color: var(--text-light); }
+        .product-stats { text-align: right; }
+        .product-qty { font-weight: 700; font-size: 1.1rem; }
+        .product-rev { color: var(--primary); font-size: 0.9rem; font-weight: 600; }
+        
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; width: 100%; }
+        .dash-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .filter-select { padding: 0.6rem 1rem; border: 1px solid var(--border); border-radius: 0.5rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; cursor: pointer; }
+        .btn-pdf { background: var(--primary); color: #fff; border: none; padding: 0.6rem 1.25rem; border-radius: 0.5rem; font-family: 'DM Sans', sans-serif; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-small { background: var(--bg-secondary); border: 1px solid var(--border); padding: 0.4rem 0.8rem; border-radius: 0.5rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .btn-small:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+        /* Modal Perfil do Cliente */
+        .client-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem; }
+        .client-modal-overlay.active { display: flex; }
+        .client-modal { background: #fff; border-radius: 1rem; width: 100%; max-width: 500px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); animation: modalFadeIn 0.3s ease; }
+        @keyframes modalFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .client-modal-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .client-modal-header h3 { margin: 0; font-family: 'Outfit'; font-size: 1.2rem; }
+        .client-modal-close { background: none; border: none; cursor: pointer; font-size: 1.5rem; }
+        .client-modal-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+        .modal-info-row { display: flex; justify-content: space-between; padding-bottom: 0.5rem; border-bottom: 1px dashed var(--border); }
+        .modal-info-row:last-child { border-bottom: none; }
+        .modal-info-label { color: var(--text-light); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+        .modal-info-val { font-weight: 500; text-align: right; }
+
+        /* PDF Styles */
+        .pdf-mode { padding: 20px; background: #fff; width: 1400px !important; max-width: none !important; margin: 0; }
+        .pdf-mode .profile-card { border: 1px solid #e5e5e5; box-shadow: none; margin-bottom: 2rem; }
+        .pdf-mode .chart-grid-3, .pdf-mode .chart-grid-2 { display: flex; flex-wrap: nowrap; gap: 20px; }
+        .pdf-mode .chart-grid-3 > div, .pdf-mode .chart-grid-2 > div { flex: 1; }
+        .pdf-mode .kpi-grid { display: flex; flex-wrap: nowrap; gap: 20px; }
+        .pdf-mode .kpi-grid > div { flex: 1; }
+    </style>
+</head>
+<body class="page-perfil">
+
+    <!-- Modal do Cliente -->
+    <div class="client-modal-overlay" id="clientModal">
+        <div class="client-modal">
+            <div class="client-modal-header">
+                <h3>Perfil do Cliente</h3>
+                <button class="client-modal-close" onclick="closeModal()"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="client-modal-body" id="clientModalBody">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <header data-html2canvas-ignore>
+        <div class="container header-inner">
+            <a href="../index.html" class="logo"><img class="logo-img" src="../../assets/img/NURA_logo.png" alt=""></a>
+            <div style="flex: 1;"></div>
+            <div class="header-actions">
+                <div class="header-user-chip">
+                    <span class="header-user-label">Admin: Carregando...</span>
+                    <div class="header-avatar" style="background: var(--primary);"><i class="ph ph-shield-check" style="color:#fff;"></i></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-profile">
+        
+        <div class="dash-header" data-html2canvas-ignore>
+            <h1 class="perfil-page-title" style="margin: 0;">Painel Administrativo</h1>
+            <div class="dash-actions">
+                <select id="dashboard-period" class="filter-select">
+                    <option value="7">Últimos 7 dias</option>
+                    <option value="30" selected>Últimos 30 dias</option>
+                    <option value="180">Últimos 6 meses</option>
+                    <option value="365">Último 1 ano</option>
+                </select>
+                <button class="btn-pdf" id="btn-export-pdf">
+                    <i class="ph-bold ph-file-pdf"></i> Baixar Relatório
+                </button>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+            <aside class="profile-sidebar" data-html2canvas-ignore>
+                <nav class="sidebar-menu">
+                    <a href="dashboard.html" class="sidebar-link active"><i class="ph ph-chart-pie-slice"></i> Dashboard</a>
+                    <a href="produtos.html" class="sidebar-link"><i class="ph ph-package"></i> Produtos</a>
+                    <a href="../index.html" class="sidebar-link" target="_blank"><i class="ph ph-browser"></i> Ver Site</a>
+                    <a href="#" class="sidebar-link logout-btn" id="admin-logout"><i class="ph ph-sign-out"></i> Sair</a>
+                </nav>
+            </aside>
+
+            <section class="profile-content" id="dashboard-content">
+                
+                <div style="display:none; text-align:center; margin-bottom:2rem;" id="pdf-header">
+                    <img src="../../assets/img/NURA_logo.png" alt="Nura Logo" style="height:40px; margin-bottom:10px; filter: brightness(0);">
+                    <h2 style="margin:0; font-family:'Outfit';">Relatório Gerencial de Vendas</h2>
+                    <p style="margin:5px 0 0 0; color:#666;" id="pdf-period-text">Período Analisado: Últimos 30 dias</p>
+                    <hr style="border:none; border-top:1px solid #eee; margin-top:1rem;">
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <h4>Faturamento</h4>
+                        <p class="val primary" id="kpi-faturamento">R$ 0,00</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h4>Pedidos Feitos</h4>
+                        <p class="val" id="kpi-pedidos">0</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h4>Ticket Médio R$</h4>
+                        <p class="val" id="kpi-ticket">R$ 0,00</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h4>Média Itens/Pedido</h4>
+                        <p class="val" id="kpi-media-itens">0,0</p>
+                    </div>
+                </div>
+
+                <div class="chart-grid-3">
+                    <div class="profile-card">
+                        <h2>Faturamento Diário</h2>
+                        <div class="chart-wrap">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="profile-card">
+                        <h2>Picos por Turno</h2>
+                        <div class="chart-wrap">
+                            <canvas id="turnoChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="profile-card">
+                        <h2>Status</h2>
+                        <div class="chart-wrap">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-grid-2">
+                    <div class="profile-card">
+                        <h2>Top Produtos Mais Vendidos</h2>
+                        <div class="product-list" id="top-products-list">
+                            <!-- Filled dynamically by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="profile-card">
+                        <h2>Categorias Mais Vendidas</h2>
+                        <div class="chart-wrap">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-card" style="margin-bottom: 2rem;">
+                    <h2>Pedidos do Período</h2>
+                    <div class="admin-table-wrapper">
+                        <table class="table-light">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Endereço</th>
+                                    <th>Itens</th>
+                                    <th>Total</th>
+                                    <th>Data / Hora</th>
+                                    <th>Status (Ação)</th>
+                                    <th>Ver Perfil</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pedidos-tbody">
+                                <!-- Dynamically filled by app.js / custom filter handler -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <script src="../../app.js"></script>
+    <script src="../../script.js"></script>
+
+    <script>
+        let charts = {};
+
+        function closeModal() {
+            document.getElementById('clientModal').classList.remove('active');
+        }
+
+        async function openClientModal(cId, clientNome, clientEmail, clientTelefone) {
+            const modalBody = document.getElementById('clientModalBody');
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <i class="ph ph-spinner ph-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                    <p style="margin-top: 1rem; color: var(--muted);">Buscando perfil clínico...</p>
+                </div>
+            `;
+            document.getElementById('clientModal').classList.add('active');
+
+            try {
+                // Fetch clinical profile from api
+                const perfil = await window.app.apiFetch(`/perfil-clinico/cliente/${cId}`).catch(() => null);
+                
+                const peso = perfil && perfil.peso ? perfil.peso + ' kg' : 'Não informado';
+                const altura = perfil && perfil.altura ? perfil.altura + ' m' : 'Não informado';
+                const rest = perfil && perfil.restricao ? perfil.restricao : 'Nenhuma';
+                
+                let alergias = 'Nenhuma';
+                if (perfil && perfil.alergias && perfil.alergias.length > 0) {
+                    alergias = perfil.alergias.join(', ');
+                }
+
+                modalBody.innerHTML = `
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Nome Completo</span>
+                        <span class="modal-info-val">${clientNome}</span>
+                    </div>
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Email</span>
+                        <span class="modal-info-val">${clientEmail}</span>
+                    </div>
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Telefone</span>
+                        <span class="modal-info-val">${clientTelefone || 'Não informado'}</span>
+                    </div>
+                    
+                    <h4 style="margin: 1.5rem 0 0.5rem 0; font-family:'Outfit'; border-bottom:2px solid var(--primary-soft); display:inline-block;">Perfil Clínico</h4>
+                    
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Peso / Altura</span>
+                        <span class="modal-info-val">${peso} / ${altura}</span>
+                    </div>
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Restrição Alimentar</span>
+                        <span class="modal-info-val">${rest}</span>
+                    </div>
+                    <div class="modal-info-row">
+                        <span class="modal-info-label">Alergias AVISO</span>
+                        <span class="modal-info-val" style="color:var(--danger); font-weight:700;">${alergias}</span>
+                    </div>
+                `;
+            } catch (err) {
+                modalBody.innerHTML = `<p style="color: var(--danger); text-align: center;">Erro ao carregar dados do cliente.</p>`;
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('clientModal');
+            if (event.target == modal) closeModal();
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const admin = window.app.getAdmin();
+            if (!admin) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Bind manual logout just in case
+            document.getElementById('admin-logout').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.app.setAdmin(null);
+                window.location.href = 'login.html';
+            });
+
+            // Period selector
+            const periodSelect = document.getElementById('dashboard-period');
+            periodSelect.addEventListener('change', () => {
+                loadDashboardData(periodSelect.value);
+            });
+
+            // Initial load
+            loadDashboardData(30);
+
+            // PDF Export
+            document.getElementById('btn-export-pdf').addEventListener('click', function() {
+                const element = document.getElementById('dashboard-content');
+                const headerObj = document.getElementById('pdf-header');
+                const pdfPeriodText = document.getElementById('pdf-period-text');
+                
+                pdfPeriodText.textContent = `Período Analisado: Últimos ${periodSelect.value} dias`;
+                element.classList.add('pdf-mode');
+                headerObj.style.display = 'block';
+
+                setTimeout(() => {
+                    const pxHeight = element.scrollHeight + 60; 
+                    const pxWidth = 1400; 
+                    const mmHeight = pxHeight * 0.264583;
+                    const mmWidth = pxWidth * 0.264583;
+
+                    const opt = {
+                        margin:       10,
+                        filename:     `Relatorio_Dashboard_Nura_${periodSelect.value}dias.pdf`,
+                        image:        { type: 'jpeg', quality: 1.0 },
+                        html2canvas:  { scale: 2, useCORS: true, windowWidth: 1400 }, 
+                        jsPDF:        { unit: 'mm', format: [mmWidth + 20, mmHeight + 20], orientation: 'portrait' }
+                    };
+
+                    const orgBtn = document.getElementById('btn-export-pdf').innerHTML;
+                    document.getElementById('btn-export-pdf').innerHTML = '<i class="ph-bold ph-spinner"></i> Processando...';
+                    document.getElementById('btn-export-pdf').style.opacity = '0.5';
+
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        element.classList.remove('pdf-mode');
+                        headerObj.style.display = 'none';
+                        document.getElementById('btn-export-pdf').innerHTML = orgBtn;
+                        document.getElementById('btn-export-pdf').style.opacity = '1';
+                    });
+                }, 100);
+            });
+        });
+
+        async function loadDashboardData(days) {
+            try {
+                // Fetch all orders
+                const orders = await window.app.apiFetch('/pedidos').catch(() => []);
+                const threshold = Date.now() - (days * 24 * 60 * 60 * 1000);
+
+                // Filter orders in period
+                const periodOrders = orders.filter(o => new Date(o.createdAt).getTime() >= threshold);
+
+                // Compute KPI numbers
+                let totalFaturamento = 0;
+                let totalPedidos = periodOrders.length;
+                let totalItensVendidos = 0;
+
+                const salesByDate = {};
+                const salesByTurno = { 'Manhã': 0, 'Tarde': 0, 'Noite': 0 };
+                const salesByStatus = {};
+                const salesByCategory = {};
+                const productSales = {};
+
+                periodOrders.forEach(o => {
+                    const status = o.status || 'Em Preparo';
+                    salesByStatus[status] = (salesByStatus[status] || 0) + 1;
+
+                    const dateStr = new Date(o.createdAt).toLocaleDateString('pt-BR');
+
+                    if (status !== 'Reembolsado' && status !== 'Cancelado') {
+                        totalFaturamento += o.total;
+                        salesByDate[dateStr] = (salesByDate[dateStr] || 0) + o.total;
+
+                        // Parse Turno
+                        const hour = new Date(o.createdAt).getHours();
+                        if (hour >= 6 && hour < 12) {
+                            salesByTurno['Manhã']++;
+                        } else if (hour >= 12 && hour < 18) {
+                            salesByTurno['Tarde']++;
+                        } else {
+                            salesByTurno['Noite']++;
+                        }
+
+                        // Parse Items
+                        (o.itens || []).forEach(item => {
+                            const pId = item.id;
+                            const qty = item.qtd || 1;
+                            totalItensVendidos += qty;
+
+                            // Category tracking (using tag)
+                            const tag = item.tag || 'Saladas';
+                            salesByCategory[tag] = (salesByCategory[tag] || 0) + qty;
+
+                            if (!productSales[pId]) {
+                                productSales[pId] = {
+                                    nome: item.nome,
+                                    img: item.img,
+                                    categoria: tag,
+                                    qtd_vendida: 0,
+                                    receita_gerada: 0
+                                };
+                            }
+                            productSales[pId].qtd_vendida += qty;
+                            productSales[pId].receita_gerada += (item.preco * qty);
+                        });
+                    }
+                });
+
+                const ticketMedio = totalPedidos > 0 ? totalFaturamento / totalPedidos : 0;
+                const mediaItens = totalPedidos > 0 ? totalItensVendidos / totalPedidos : 0;
+
+                // Update KPI text
+                document.getElementById('kpi-faturamento').textContent = totalFaturamento.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                document.getElementById('kpi-pedidos').textContent = totalPedidos;
+                document.getElementById('kpi-ticket').textContent = ticketMedio.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                document.getElementById('kpi-media-itens').textContent = mediaItens.toFixed(1).replace('.', ',');
+
+                // Render Top products list
+                const sortedProducts = Object.values(productSales).sort((a, b) => b.qtd_vendida - a.qtd_vendida).slice(0, 5);
+                const topProductsList = document.getElementById('top-products-list');
+                if (sortedProducts.length === 0) {
+                    topProductsList.innerHTML = `<p style="text-align:center; color:var(--text-light); margin-top:2rem;">Nenhum produto vendido.</p>`;
+                } else {
+                    topProductsList.innerHTML = sortedProducts.map(p => `
+                        <div class="product-item">
+                            <img src="${p.img}" alt="Foto" class="product-img" onerror="this.src='../../assets/img/placeholder.png'">
+                            <div class="product-info">
+                                <div class="product-name">${p.nome}</div>
+                                <div class="product-cat">${p.categoria}</div>
+                            </div>
+                            <div class="product-stats">
+                                <div class="product-qty">${p.qtd_vendida} un</div>
+                                <div class="product-rev">${p.receita_gerada.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Render Orders Table for period
+                const tbody = document.getElementById('pedidos-tbody');
+                if (periodOrders.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">Nenhum pedido no período.</td></tr>`;
+                } else {
+                    tbody.innerHTML = periodOrders.map(o => {
+                        const date = new Date(o.createdAt).toLocaleString('pt-BR');
+                        const totalFormatted = o.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                        
+                        let selectStatus = `
+                            <select class="input input-status-select" onchange="window.app.updateOrderStatus(${o.id}, this.value)" style="padding: 0.3rem; font-size: 0.85rem; width: auto;">
+                                <option value="Pagamento Pendente" ${o.status === 'Pagamento Pendente' ? 'selected' : ''}>Pagamento Pendente</option>
+                                <option value="Em Preparo" ${o.status === 'Em Preparo' ? 'selected' : ''}>Em Preparo</option>
+                                <option value="Em Trânsito" ${o.status === 'Em Trânsito' ? 'selected' : ''}>Em Trânsito</option>
+                                <option value="Entregue" ${o.status === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                                <option value="Cancelado" ${o.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+                        `;
+
+                        // Escape quotes for safely invoking modal function
+                        const safeNome = (o.clienteNome || 'Visitante').replace(/'/g, "\\'");
+                        const safeEmail = (o.clienteEmail || '').replace(/'/g, "\\'");
+                        const safeTel = (o.clienteTelefone || '').replace(/'/g, "\\'");
+
+                        const profileBtn = o.clienteId ? `
+                            <button class="btn-small" onclick="openClientModal(${o.clienteId}, '${safeNome}', '${safeEmail}', '${safeTel}')">
+                                <i class="ph-bold ph-file-text"></i> Perfil
+                            </button>
+                        ` : '<span style="font-size:0.8rem;color:var(--text-light);">Visitante</span>';
+
+                        return `
+                            <tr>
+                                <td>#${o.id}</td>
+                                <td>
+                                    <strong>${o.clienteNome || 'Desconhecido'}</strong><br>
+                                    <span style="font-size: 0.8rem; color: var(--muted);">${o.clienteEmail || ''}</span>
+                                </td>
+                                <td>
+                                    <div style="font-size:0.85rem; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${o.endereco}">
+                                        ${o.endereco}
+                                    </div>
+                                </td>
+                                <td>
+                                    <ul style="padding-left:1.2rem; font-size:0.85rem; margin:0;">
+                                        ${o.itens.map(item => `<li>${item.nome} (x${item.qtd})</li>`).join('')}
+                                    </ul>
+                                </td>
+                                <td style="font-weight:600;">${totalFormatted}</td>
+                                <td>${date}</td>
+                                <td>${selectStatus}</td>
+                                <td>${profileBtn}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Render Charts
+                renderCharts(salesByDate, salesByTurno, salesByStatus, salesByCategory);
+
+            } catch (err) {
+                console.error("Dashboard error:", err);
+            }
+        }
+
+        function renderCharts(salesByDate, salesByTurno, salesByStatus, salesByCategory) {
+            // Destroy existing charts to reload
+            Object.values(charts).forEach(c => c.destroy());
+
+            Chart.defaults.font.family = "'DM Sans', sans-serif";
+            Chart.defaults.color = '#737373';
+            Chart.defaults.scale.grid.color = '#e5e5e5';
+
+            // 1. Faturamento Diário (Line)
+            const sortedDates = Object.keys(salesByDate).sort((a,b) => {
+                const partsA = a.split('/');
+                const partsB = b.split('/');
+                return new Date(partsA[2], partsA[1]-1, partsA[0]) - new Date(partsB[2], partsB[1]-1, partsB[0]);
+            });
+            const lineData = sortedDates.map(d => salesByDate[d]);
+
+            const revCtx = document.getElementById('revenueChart').getContext('2d');
+            const gradient = revCtx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)'); 
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+            charts.revenue = new Chart(revCtx, {
+                type: 'line',
+                data: { labels: sortedDates, datasets: [{ data: lineData, borderColor: '#10b981', backgroundColor: gradient, borderWidth: 3, pointBackgroundColor: '#fff', pointBorderColor: '#10b981', pointRadius: 3, fill: true, tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+
+            // 2. Turnos (Bar)
+            const turCtx = document.getElementById('turnoChart').getContext('2d');
+            charts.turno = new Chart(turCtx, {
+                type: 'bar',
+                data: { labels: Object.keys(salesByTurno), datasets: [{ data: Object.values(salesByTurno), backgroundColor: ['#f59e0b', '#3b82f6', '#6366f1'], borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+            });
+
+            // 3. Status (Pie)
+            const statCtx = document.getElementById('statusChart').getContext('2d');
+            charts.status = new Chart(statCtx, {
+                type: 'pie',
+                data: { labels: Object.keys(salesByStatus), datasets: [{ data: Object.values(salesByStatus), backgroundColor: ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#cbd5e1'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // 4. Categorias (Doughnut)
+            const catCtx = document.getElementById('categoryChart').getContext('2d');
+            charts.category = new Chart(catCtx, {
+                type: 'doughnut',
+                data: { labels: Object.keys(salesByCategory), datasets: [{ data: Object.values(salesByCategory), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+    </script>
+</body>
+</html>

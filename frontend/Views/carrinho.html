@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nura - Carrinho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="page-carrinho">
+
+    <header>
+        <div class="container header-inner">
+            <a href="index.html" class="logo" aria-label="Nura — Início">
+                <img class="logo-img" src="../assets/img/NURA_logo.png" alt="">
+            </a>
+            <nav class="nav-links" aria-label="Principal">
+                <a href="index.html">Início</a>
+                <a href="produtos.html">Produtos</a>
+                <a href="cadastro.html">Minha Conta</a>
+            </nav>
+
+            <form class="header-search" action="produtos.html" method="GET">
+                <div class="search-input-wrapper">
+                    <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+                    <input type="text" name="busca" placeholder="Buscar pratos..." aria-label="Buscar" required>
+                </div>
+            </form>
+
+            <div class="header-actions">
+                <a href="cadastro.html" class="btn btn-ghost" aria-label="Conta">
+                    <i class="ph ph-user header-icon" aria-hidden="true"></i>
+                </a>
+            </div>
+            <button type="button" class="mobile-menu-btn btn btn-ghost" aria-label="Abrir menu">
+                <i class="ph ph-list header-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container cart-page">
+        <h1 class="cart-page-title">Seu carrinho</h1>
+
+        <!-- The list of cart products will be rendered here dynamically from app.js -->
+        <div class="cart-lines">
+            <!-- Dynamic elements -->
+        </div>
+
+        <!-- summary container -->
+        <form action="#" method="POST" class="cart-summary" style="height: fit-content;">
+            <h3 style="font-family: 'Outfit'; margin-bottom: 1rem;">Entrega e Resumo</h3>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-size: 0.875rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 0.5rem;">Calcular Frete</label>
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <input type="text" id="cart-cep" name="cep" class="input" placeholder="00000-000" style="flex: 1;">
+                    <button type="button" id="cart-btn-geolocate" class="btn btn-outline" style="padding: 0 1rem;" title="Usar minha localização">
+                        <i class="ph-bold ph-map-pin"></i>
+                    </button>
+                </div>
+                <input type="text" id="cart-endereco" name="endereco" class="input" placeholder="Rua, Bairro, Cidade" readonly style="background: var(--surface-hover); color: var(--muted); font-size: 0.85rem;">
+            </div>
+            <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <span>R$ 0,00</span>
+            </div>
+            <div class="cart-summary-row">
+                <span>Entrega</span>
+                <span id="cart-display-frete" style="color: var(--muted); font-size: 0.875rem;">Calculando...</span>
+            </div>
+            <div class="cart-summary-total">
+                <span>Total estimado</span>
+                <span id="cart-display-total">R$ 0,00</span>
+            </div>
+
+            <input type="hidden" name="subtotal" value="0">
+            <input type="hidden" name="frete" id="cart-input-frete" value="0.00">
+
+            <button type="submit" id="btn-go-checkout" class="btn btn-primary btn-full" style="margin-top: 1.5rem; padding: 1rem;">Ir para o Checkout</button>
+        </form>
+    </main>
+
+    <!-- CUSTOM DELETE MODAL -->
+    <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="custom-modal">
+            <div class="modal-icon">
+                <i class="ph-fill ph-warning-circle" aria-hidden="true"></i>
+            </div>
+            <h2 class="modal-title" id="delete-modal-title">Poxa vida...</h2>
+            <p class="modal-text">Você tem certeza que deseja remover essa delícia do seu pedido? O seu prato vai ficar tão triste sem ele!</p>
+            <div class="modal-actions">
+                <a href="#" class="btn btn-primary" id="confirmDeleteLink">Sim, remover do carrinho</a>
+                <button type="button" class="btn btn-secondary" onclick="app.removeCartItem(-1)">Não, manter no pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../app.js"></script>
+    <script src="../script.js"></script>
+</body>
+
+</html>
